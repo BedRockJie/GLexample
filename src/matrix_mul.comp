@@ -1,0 +1,37 @@
+#version 430 core
+
+// 定义本地工作组大小，例如 16x16 = 256 个线程
+layout (local_size_x = 16, local_size_y = 16, local_size_z = 1) in;
+
+// 定义矩阵维度
+// M, K, N 将通过 C++ 代码传入
+layout (push_constant) uniform Dimensions {
+    int M;
+    int K;
+    int N;
+} dims;
+
+// 定义数据缓冲区的接口
+// SSBO (Shader Storage Buffer Object) 用于读写通用数据
+layout(std430, binding = 0) readonly buffer MatrixA { float A[]; };
+layout(std430, binding = 1) readonly buffer MatrixB { float B[]; };
+layout(std430, binding = 2) writeonly buffer MatrixC { float C[]; };
+
+void main() {
+    // 获取当前线程在全局的唯一ID
+    ivec2 storePos = ivec2(gl_GlobalInvocationID.xy); // (x, y) 对应 (col, row)
+
+    // 边界检查，防止越界访问
+    if (storePos.x >= dims.N || storePos.y >= dims.M) {
+        return;
+    }
+
+    // 计算C[y][x]的值
+    float sum = 0.0;
+    for (int i = 0; i < dims.K; ++i) {
+        // A[y][i] * B[i][x]
+        sum += A[storePos.y * dims.K + i] * B[i * dims.N + storePos.x];
+    }
+
+    C[storePos.y * dims.N + storePos.x] = sum;
+}

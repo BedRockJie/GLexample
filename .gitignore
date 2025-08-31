@@ -1,0 +1,31 @@
+# Build and binary output
+/build/
+/bin/
+*.exe
+*.obj
+*.lib
+*.dll
+*.pdb
+*.exp
+*.log
+*.ilk
+*.vcxproj*
+*.sln
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+Makefile
+# VSCode
+.vscode/
+# Others
+*.user
+*.ipch
+*.aps
+*.ncb
+*.suo
+*.opensdf
+*.sdf
+*.idb
+*.class
+*.pyc
+*.DS_Store
